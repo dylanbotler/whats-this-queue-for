@@ -72,3 +72,9 @@ export const newcomer = {
     ["I don’t know, but it does move.", "That’s more than the last one did."],
   ],
 };
+
+// Things that happen without a word, for anyone who can't see them.
+export const sights = {
+  runs: "She runs past everybody to the front of the queue.",
+  leaves: "Pickle is back on his lead. They walk off together, and everybody moves up one.",
+};

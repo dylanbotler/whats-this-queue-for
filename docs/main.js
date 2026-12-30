@@ -1,5 +1,5 @@
 import { figures, street, W, H, FLOOR } from "./draw.js";
-import { people, you as yourNews, dog, owner, grumble, newcomer } from "./story.js";
+import { people, you as yourNews, dog, owner, grumble, newcomer, sights } from "./story.js";
 
 const $ = (id) => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
@@ -44,6 +44,8 @@ const linesFor = (id) => id === "newcomer" ? [newcomer.asks] : act === 3 ? find(
 
 // ---- Talking ----
 let speaker = null;
+// What a screen reader is told: every line, and the things only the picture shows.
+const note = (text) => { $("heard").textContent = text; };
 function show(id, text) {
   speaker = actors[id];
   const aside = text.startsWith("(");
@@ -56,7 +58,7 @@ function show(id, text) {
   const r = document.createRange();
   r.selectNodeContents(bubble.firstElementChild);
   bubble.style.width = Math.ceil(r.getBoundingClientRect().width) + 38 + "px";
-  $("heard").textContent = `${id === "you" ? "You" : find(id).who}: ${words}`;
+  note(`${id === "you" ? "You" : find(id).who}${aside ? "." : ":"} ${words}`);
   place();
 }
 function hush() { bubble.hidden = true; speaker = null; }
@@ -128,6 +130,8 @@ function choose(list) {
     return b;
   }));
   nav.hidden = false;
+  // The focus moves as the line appears, so the button carries the line too.
+  nav.firstElementChild.setAttribute("aria-describedby", "heard");
   nav.firstElementChild.focus({ focusVisible: false });
 }
 
@@ -150,6 +154,7 @@ async function tell() {
   for (const t of owner.hears) await say("owner", t);
   hush();
   world.append(her.g); her.y = FLOOR + 34;
+  note(sights.runs);
   const half = go(her, actors[grumble.id].x + 120, 620);
   await half;
   her.g.classList.remove("walking");
@@ -171,6 +176,7 @@ async function tell() {
   her.g.querySelector(".lead").nextElementSibling.style.display = her.g.querySelector(".lead").style.display = "none";
   turn("dog", false);
   follow = { x: slot(0) };
+  note(sights.leaves);
   go(actors.dog, W + 900, 210); go(her, W + 792, 210);
   await wait(2600);
   // Everybody moves up one.
@@ -241,7 +247,7 @@ function frame(now) {
 // ---- Buttons, keys and clicks ----
 const goOn = () => (skip ? skip() : busy ? 0 : more());
 $("start").onclick = () => { $("title").hidden = true; $("on").focus({ focusVisible: false }); visit(0); };
-$("again").onclick = () => { reset(); $("start").focus({ focusVisible: false }); };
+$("again").onclick = () => { reset(); note(""); $("start").focus({ focusVisible: false }); };
 $("on").onclick = goOn;
 $("left").onclick = () => visit(at - 1);
 $("right").onclick = () => visit(at + 1);

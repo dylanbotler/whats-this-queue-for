@@ -1,6 +1,6 @@
 // Plays the whole story in a browser, and fails if any line goes missing.
 // PLAYWRIGHT=path/to/playwright/index.mjs node make/play.mjs URL [width] [height] [folder for pictures]
-import { people, you, dog, owner, grumble, newcomer } from "../docs/story.js";
+import { people, you, dog, owner, grumble, newcomer, sights } from "../docs/story.js";
 const { chromium } = await import(process.env.PLAYWRIGHT || "playwright");
 const [url, w = 1280, h = 800, out] = process.argv.slice(2);
 const browser = await chromium.launch();
@@ -22,6 +22,11 @@ const on = () => page.click("#on");
 await page.goto(url);
 await page.evaluate(() => document.fonts.ready);
 await page.waitForTimeout(500);
+await page.evaluate(() => {
+  window.told = [];
+  const heard = document.getElementById("heard");
+  new MutationObserver(() => told.push(heard.textContent)).observe(heard, { childList: true, characterData: true, subtree: true });
+});
 await shot("title");
 await page.click("#start");
 await hear("What’s this queue for?");
@@ -37,6 +42,7 @@ for (const p of [...people].reverse()) {
 for (const [i, t] of dog.first.entries()) { await hear(t); if (i < dog.first.length - 1) await on(); }
 await page.waitForTimeout(400);
 await shot("dog");
+if (!(await page.locator("#choices button").first().getAttribute("aria-describedby"))) faults.push("the button does not carry the line");
 await page.click("#choices button");
 await hear(you); await on();
 for (const p of people.slice(0, 10)) { await hear(p.pass); if (["oldman", "gown", "boy"].includes(p.id)) { await page.waitForTimeout(700); await shot("pass-" + p.id); } await on(); }
@@ -53,6 +59,9 @@ await page.getByRole("button", { name: pick[0] }).click();
 await hear(pick[0]); await on();
 await hear(pick[1]); await shot("reply"); await on();
 await page.waitForSelector("#end:not([hidden])"); await shot("end");
+const told = await page.evaluate(() => window.told);
+if (process.env.TOLD) console.log(told.join("\n"));
+for (const t of [...dog.first.map((d) => `${dog.who}. ${strip(d)}`), ...Object.values(sights)]) if (!told.includes(t)) faults.push("not told: " + t);
 await page.click("#again");
 if (!(await page.isVisible("#title"))) faults.push("starting again did not bring the title back");
 await browser.close();
