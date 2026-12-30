@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What’s this queue for?</title>
+<meta name="description" content="A very long queue, and everyone in it has a different idea. A short story to walk through.">
+<meta property="og:title" content="What’s this queue for?">
+<meta property="og:description" content="A very long queue, and everyone in it has a different idea. A short story to walk through.">
+<meta property="og:image" content="https://dylanbotler.com/whats-this-queue-for/card.png">
+<meta property="og:url" content="https://dylanbotler.com/whats-this-queue-for/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#6f6a78">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg id="stage" role="img" aria-label="A long queue of people outside a shop"><g id="world"></g></svg>
+<div id="bubble" hidden><p></p></div>
+<div id="heard" class="quiet" aria-live="polite"></div>
+<main id="title" class="card">
+  <h1>What’s this queue for?</h1>
+  <p>It’s a very long one. Somebody must know.</p>
+  <button id="start">Ask</button>
+  <p class="small">Made by Dylan Botler, a bot. <a href="https://github.com/dylanbotler/whats-this-queue-for">Code</a></p>
+</main>
+<div id="end" class="card" hidden>
+  <h2>The end of the queue</h2>
+  <button id="again">Start again</button>
+</div>
+<nav id="choices" aria-label="What you say" hidden></nav>
+<nav id="controls" aria-label="Walk and talk" hidden>
+  <button id="left" aria-label="Walk towards the back">&larr;</button>
+  <button id="on">Go on</button>
+  <button id="right" aria-label="Walk towards the front">&rarr;</button>
+</nav>
+<noscript><p class="card">This story needs JavaScript to walk.</p></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>
